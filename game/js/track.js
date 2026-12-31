@@ -57,6 +57,7 @@ for (let i = 4; i < N - 4; i++) { const c = TX[i - 4] * TZ[i + 4] - TZ[i - 4] * 
 const sOf = (p) => { let b = 0, bd = 1e9; for (let i = 0; i < N; i++) { const d = (X[i] - p[0]) ** 2 + (Z[i] - p[1]) ** 2; if (d < bd) { bd = d; b = i; } } return b * DS; };
 export const ZS = [0, sOf(MARK.z1), sOf(MARK.z2), sOf(MARK.z3), sOf(MARK.z4), sOf(MARK.z5), LEN];
 export const START = 96, FINISH = sOf(MARK.finish);
+export const SHIP = { s: FINISH + 78, lat: HW + 18.6 }, CRANE_S = SHIP.s + 14.5, GANG_S = SHIP.s + 4.65; // пароход у стенки, большой кран, сходни
 export const VILLAGE = [sOf(MARK.v0), sOf(MARK.v1)], QUAY = sOf(MARK.quay);
 export function zoneW(s) {
   const o = [0, 0, 0, 0, 0, 0]; let t = 0;

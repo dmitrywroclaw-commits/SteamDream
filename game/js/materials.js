@@ -338,8 +338,8 @@ varying vec3 vW;varying float vL;void main(){vec3 c=mix(vec3(.97),vec3(.45,.48,.
 export const crowdMat = mat({ vc: true, side: THREE.DoubleSide, vs: /* glsl */`
 attribute vec2 aK;attribute vec4 aS;varying vec3 vW,vN,vC;varying float vG;
 vec3 cloth2(float k){k=floor(k*6.);return k<1.?vec3(.52,.13,.10):k<2.?vec3(.10,.25,.31):k<3.?vec3(.62,.36,.08):k<4.?vec3(.20,.28,.12):k<5.?vec3(.26,.14,.30):vec3(.60,.48,.33);}
-void main(){${INST} vec3 p=position,n=normal;vec3 o=(modelMatrix*im[3]).xyz;float h=fract(o.x*.713+o.z*.391),id=h*6.28;float t=uTime*(5.5+h*2.)+id*7.;vec3 f=uFocus-o;float D=length(f);float near=max(1.-smoothstep(12.,70.,D),uCheer*(1.-smoothstep(60.,170.,D)));
- if(aS.z>.5){vec3 l=vec3(dot(f,im[0].xyz),0.,dot(f,im[2].xyz));float a=clamp(atan(l.x,l.z),-1.15,1.15)*smoothstep(75.,30.,D)+sin(uTime*.7+id)*.12*(1.-near);float c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
+void main(){${INST} vec3 p=position,n=normal;vec3 o=(modelMatrix*im[3]).xyz;float h=fract(im[3].x*.713+im[3].z*.391),id=h*6.28;float t=uTime*(5.5+h*2.)+id*7.;vec3 f=uFocus-o;float D=length(f);float near=max(1.-smoothstep(12.,70.,D),uCheer*(1.-smoothstep(60.,170.,D)));
+ if(aS.z>.5){mat3 mm=mat3(modelMatrix);vec3 l=vec3(dot(f,mm*im[0].xyz),0.,dot(f,mm*im[2].xyz));float a=clamp(atan(l.x,l.z),-1.15,1.15)*smoothstep(75.,30.,D)+sin(uTime*.7+id)*.12*(1.-near);float c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
  else if(aS.w>.5&&aS.w<2.5){float up=smoothstep(.2,.9,near*1.2-fract(id*3.7)*.5+aS.w*.12);float a=(2.45+sin(t)*.36)*up+(1.-up)*.07;a*=sign(aS.x)*(aS.w>1.5?step(.45,fract(id*5.1)):1.);float c=cos(a),s=sin(a);mat2 R=mat2(c,s,-s,c);p.xy=aS.xy+R*(p.xy-aS.xy);n.xy=R*n.xy;}
  p.y+=abs(sin(t*.5))*.09*near*step(.2,fract(aK.x));p.x+=sin(uTime*1.3+id)*.012*p.y;
  vC=color;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Медь и море</title>
-<meta name="claude:search" content="Гоночная игра на Three.js про паровые автомобили начала XX века. Один из пяти гонщиков везёт первую паровую почту от шахтёрского городка через горный перевал, деревню ветряных мельниц и поля к пароходу в приморском порту. Серпантины, порывы ветра, гуси на дороге, видимые поршни и шестерни. Рисованный вид, стимпанк, есть экскурсия с автопилотом. Steampunk racing game, hand-painted look.">
+<meta name="claude:search" content="Гоночная игра на Three.js про старинные паровые автомобили. Пять гонщиков едут от шахтёрского городка через горный перевал, деревню ветряных мельниц и поля к приморскому порту: пароход уходит вокруг света, и на нём свободна одна каюта. Серпантины, облачка-ускорители, гуси на дороге, соперники с характером, видимые поршни и шестерни. Рисованный вид, стимпанк, есть экскурсия с автопилотом. Steampunk racing game, hand-painted look.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Yeseva+One&display=swap">
 <style>
@@ -31,7 +31,7 @@ body[data-mode=title] #title,body[data-mode=done] #done{pointer-events:auto}
 #who{max-width:430px;margin:auto 0 14px;padding-top:14px}
 #who h2{margin:0;font-size:30px;line-height:1.1}
 #who p{margin:4px 0 0}
-#page{color:#ffdf96;font-weight:700}
+#page,#pwhy{color:#ffdf96;font-weight:700}
 #car{margin-top:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;align-items:center;max-width:350px}
 #car strong{grid-column:1/-1;font-size:19px}
 #car i{display:block;height:9px;border-radius:6px;background:#ffffff38;overflow:hidden}
@@ -64,7 +64,7 @@ body[data-mode=title] #say,body[data-mode=done] #say,body[data-mode=load] #say{d
 #pos{font-size:88px}#place small{font-size:21px;font-weight:800;margin-top:10px;line-height:1.1}
 #list{position:absolute;left:24px;top:124px;margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:16px;font-weight:700}
 #list li{display:flex;align-items:center;gap:8px;padding:2px 14px 2px 8px;border-radius:9px;background:#0d344880;width:172px}
-#list li.me{background:var(--red)}#list b{width:12px}#list img{width:28px;height:28px;border-radius:50%}
+#list li.me{background:var(--red)}#list li.oops{background:#7a5a1ee0}#list li.oops span{color:#ffe7a8}#list b{width:12px}#list img{width:28px;height:28px;border-radius:50%}
 #time{position:absolute;left:50%;top:20px;transform:translateX(-50%);font-size:34px;text-shadow:0 3px 0 #0d3448aa;font-variant-numeric:tabular-nums}
 #map{position:absolute;right:18px;top:12px;width:150px;height:190px;border-radius:14px;background:#0d344866}
 #dial{position:absolute;right:20px;bottom:16px;width:206px;height:206px;filter:drop-shadow(0 6px 8px #0006)}
@@ -76,8 +76,8 @@ body[data-mode=title] #over,body[data-mode=load] #over,body[data-mode=done] #ove
 #zone.go{animation:z 3s both}body[data-mode=tour] #zone.go{animation-duration:5s}@keyframes z{0%{opacity:0;transform:translateY(16px)}12%,72%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}
 #cnt{position:absolute;inset:0 0 34% 0;display:grid;place-content:center;text-align:center;font-size:clamp(60px,11vw,140px);line-height:1;opacity:0;text-shadow:0 7px 0 #0d3448;pointer-events:none}
 #cnt.go{animation:c .95s both}@keyframes c{0%{opacity:0;transform:scale(1.7)}22%{opacity:1;transform:scale(1)}76%{opacity:1}100%{opacity:0;transform:scale(.86)}}
-#coal{position:absolute;right:52px;bottom:236px;font-size:21px;font-weight:800;opacity:0;text-shadow:0 2px 0 #0d3448}
-#coal.go{animation:u 1.2s both}@keyframes u{0%{opacity:0;transform:translateY(14px)}25%,65%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+#pick{position:absolute;right:52px;bottom:236px;font-size:21px;font-weight:800;opacity:0;text-shadow:0 2px 0 #0d3448}
+#pick.go{animation:u 1.2s both}@keyframes u{0%{opacity:0;transform:translateY(14px)}25%,65%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 #wrong{position:absolute;left:50%;top:33%;transform:translateX(-50%);padding:10px 24px;border-radius:12px;background:var(--red);font-size:23px;font-weight:800}
 #touch{display:none}
 @media(pointer:coarse){#touch{display:block}#touch button{position:absolute;width:74px;height:74px;border-radius:50%;background:#0d344870;border:3px solid #fff9;pointer-events:auto;font-weight:800;font-size:16px;touch-action:none}#tl{left:16px;bottom:22px}#tr{left:104px;bottom:22px}#tu{right:16px;bottom:22px}#td{right:102px;bottom:14px}#tb{right:24px;bottom:108px;background:#e2452fcc!important}#dial{right:50%;margin-right:-60px;bottom:108px;width:120px;height:120px}#spd{right:50%;margin-right:-60px;width:120px;bottom:132px;font-size:26px}#list,#gap,#hint,#left{display:none}#keys{display:none}#say{bottom:auto;top:150px;font-size:16px}#turn{top:64px;font-size:18px}}
@@ -97,7 +97,7 @@ body[data-mode=title] #over,body[data-mode=load] #over,body[data-mode=done] #ove
 @media(max-width:700px){#cards{width:100%}#cards button{width:auto;flex:1;max-width:96px}.act{margin:0;width:100%}.act .btn{flex:1;padding:12px 8px}}
 @media(max-height:700px){#pbio{display:none}#cards button{width:74px}#title h1{font-size:clamp(40px,7vw,60px)}#title .sub{margin-top:8px}#who{margin-bottom:12px}}
 @media(max-height:560px){#title .sub,#car,#keys{display:none}#cards button{width:62px}}
-@media(prefers-reduced-motion:reduce){#zone.go,#cnt.go,#coal.go{animation-timing-function:step-end}}
+@media(prefers-reduced-motion:reduce){#zone.go,#cnt.go,#pick.go{animation-timing-function:step-end}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
@@ -107,14 +107,14 @@ body[data-mode=title] #over,body[data-mode=load] #over,body[data-mode=done] #ove
 <section id="load" class="scr"><h1>Медь и море</h1><div><span id="bar"></span></div><p id="ltxt" role="status">Загружаем мастерскую</p></section>
 
 <main id="title" class="scr">
-  <header><h1>Медь<br>и море</h1><p class="sub">Первая паровая почта: довезите мешок писем от шахт до моря, пока «Аврелия» не отплыла.</p></header>
+  <header><h1>Медь<br>и море</h1><p class="sub">На закате «Аврелия» уходит вокруг света. Свободна одна каюта. Она ждёт того, кто первым приедет к морю.</p></header>
   <section id="who" aria-live="polite">
-    <h2 id="pname"></h2><p id="page"></p><p id="pbio"></p>
-    <div id="car"><strong><span id="cname"></span>, <span id="cnote"></span>, <span id="v1"></span></strong><span>Скорость</span><i><b id="b1"></b></i><span>Разгон</span><i><b id="b2"></b></i><span>Послушность</span><i><b id="b3"></b></i><span>Запас пара</span><i><b id="b4"></b></i></div>
+    <h2 id="pname"></h2><p id="page"></p><p id="pbio"></p><p id="pwhy"></p>
+    <div id="car"><strong><span id="cname"></span>, <span id="cnote"></span>, <span id="v1"></span></strong><span>Скорость</span><i><b id="b1"></b></i><span>Разгон</span><i><b id="b2"></b></i><span>Послушность</span><i><b id="b3"></b></i><span>Рывок</span><i><b id="b4"></b></i></div>
   </section>
   <footer>
     <div class="row"><div id="cards" role="group" aria-label="Выбор гонщика"></div><div class="act row"><button class="btn" id="tour" type="button">Экскурсия</button><button class="btn main" id="go" type="button">На старт!</button></div></div>
-    <p id="keys"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> или <kbd>WASD</kbd> езда · <kbd>Shift</kbd> пар на полную · <kbd>Пробел</kbd> занос · <kbd>H</kbd> гудок · <kbd>C</kbd> камера · <kbd>R</kbd> вернуться на дорогу · <kbd>Esc</kbd> пауза</p>
+    <p id="keys"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> или <kbd>WASD</kbd> езда · <kbd>Shift</kbd> рывок · <kbd>Пробел</kbd> занос · <kbd>H</kbd> гудок · <kbd>C</kbd> камера · <kbd>R</kbd> вернуться на дорогу · <kbd>Esc</kbd> пауза</p>
   </footer>
 </main>
 
@@ -123,21 +123,21 @@ body[data-mode=title] #over,body[data-mode=load] #over,body[data-mode=done] #ove
   <ol id="list"></ol>
   <div id="gap"></div><div id="time" class="num">0:00,0</div><div id="left"></div>
   <div id="turn" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M12 40V20a11 11 0 0 1 11-11h4" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M25 0L41 9L25 18Z" fill="currentColor"/></svg><span id="turnTxt"></span></div>
-  <div id="hint" hidden><kbd>←</kbd> <kbd>→</kbd> руль · <kbd>↓</kbd> тормоз перед поворотом · <kbd>Shift</kbd> пар · <kbd>H</kbd> гудок</div>
+  <div id="hint" hidden><kbd>←</kbd> <kbd>→</kbd> руль · <kbd>↓</kbd> тормоз перед поворотом · <kbd>Shift</kbd> рывок · <kbd>H</kbd> гудок</div>
   <canvas id="map"></canvas>
-  <div id="coal">Уголь! Пар растёт</div>
+  <div id="pick">Облачко толкает!</div>
   <div id="wrong" hidden>Море в другой стороне!</div>
   <svg id="dial" viewBox="0 0 200 200" aria-hidden="true">
     <circle cx="100" cy="100" r="97" fill="#8a5a24"/><circle cx="100" cy="100" r="93" fill="#e9b44c"/><circle cx="100" cy="100" r="80" fill="#fffaf0"/>
     <g id="ticks" stroke="#123c50" stroke-width="3"></g>
     <circle cx="100" cy="100" r="86.5" fill="none" stroke="#7a4d1c" stroke-width="9" stroke-dasharray="362.3 181.2" transform="rotate(150 100 100)" stroke-linecap="round"/>
     <circle id="steamArc" cx="100" cy="100" r="86.5" fill="none" stroke="#2f9fb0" stroke-width="7" stroke-dasharray="251.3 400" pathLength="376.9" transform="rotate(150 100 100)" stroke-linecap="round"/>
-    <text x="100" y="172" text-anchor="middle" font-family="Alegreya Sans" font-weight="800" font-size="15" fill="#123c50">км/ч</text><g id="nums" font-family="Alegreya Sans" font-weight="800" font-size="13" fill="#123c50" text-anchor="middle"></g><g><rect x="66" y="181" width="68" height="19" rx="9" fill="#123c50"/><text x="100" y="195" text-anchor="middle" font-family="Alegreya Sans" font-weight="800" font-size="13.5" fill="#9fe0e8">ПАР</text></g>
+    <text x="100" y="172" text-anchor="middle" font-family="Alegreya Sans" font-weight="800" font-size="15" fill="#123c50">км/ч</text><g id="nums" font-family="Alegreya Sans" font-weight="800" font-size="13" fill="#123c50" text-anchor="middle"></g><g><rect x="60" y="181" width="80" height="19" rx="9" fill="#123c50"/><text x="100" y="195" text-anchor="middle" font-family="Alegreya Sans" font-weight="800" font-size="13.5" fill="#9fe0e8">РЫВОК</text></g>
     <g id="needle"><path d="M96 104L100 34L104 104Z" fill="#e2452f"/></g><circle cx="100" cy="100" r="9" fill="#123c50"/>
   </svg>
   <div id="spd" class="num">0</div>
   <button id="pbtn" type="button">Пауза</button>
-  <div id="touch"><button id="tl" type="button" aria-label="Влево">←</button><button id="tr" type="button" aria-label="Вправо">→</button><button id="td" type="button" aria-label="Тормоз">Стоп</button><button id="tu" type="button" aria-label="Газ">Газ</button><button id="tb" type="button" aria-label="Пар">Пар!</button></div>
+  <div id="touch"><button id="tl" type="button" aria-label="Влево">←</button><button id="tr" type="button" aria-label="Вправо">→</button><button id="td" type="button" aria-label="Тормоз">Стоп</button><button id="tu" type="button" aria-label="Газ">Газ</button><button id="tb" type="button" aria-label="Рывок">Рывок</button></div>
 </section>
 <div id="say" role="status"><img id="sayImg" alt=""><span id="sayTxt"></span></div>
 <div id="over"><div id="zone"><b></b><span></span><i></i></div><div id="cnt" aria-live="assertive"></div></div>
@@ -146,10 +146,10 @@ body[data-mode=title] #over,body[data-mode=load] #over,body[data-mode=done] #ove
 
 <section id="done" class="scr"><h2 id="rplace"></h2><p id="rtext"></p><p id="rtime"></p><p id="rstory"></p><div class="row"><button class="btn main" id="again" type="button">Ещё раз</button><button class="btn" id="menu" type="button">Сменить машину</button></div></section>
 
-<section id="pause" hidden><h2>Пауза</h2><p><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> езда · <kbd>Shift</kbd> пар · <kbd>Пробел</kbd> занос · <kbd>H</kbd> гудок<br><kbd>C</kbd> камера · <kbd>R</kbd> вернуться на дорогу · <kbd>M</kbd> звук</p><div class="row"><button class="btn main" id="resume" type="button">Дальше</button><button class="btn" id="mute" type="button">Звук включён</button><button class="btn" id="quit" type="button">В меню</button></div></section>
+<section id="pause" hidden><h2>Пауза</h2><p><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> езда · <kbd>Shift</kbd> рывок · <kbd>Пробел</kbd> занос · <kbd>H</kbd> гудок<br><kbd>C</kbd> камера · <kbd>R</kbd> вернуться на дорогу · <kbd>M</kbd> звук</p><div class="row"><button class="btn main" id="resume" type="button">Дальше</button><button class="btn" id="mute" type="button">Звук включён</button><button class="btn" id="quit" type="button">В меню</button></div></section>
 
 <script>{
-  const g=document.getElementById('ticks');g.innerHTML=Array.from({length:13},(_,i)=>{const a=(-120+i*20)*Math.PI/180,r=i%3?70:64;return `<line x1="${100+Math.sin(a)*76}" y1="${100-Math.cos(a)*76}" x2="${100+Math.sin(a)*r}" y2="${100-Math.cos(a)*r}"/>`}).join('');document.getElementById('nums').innerHTML=[0,40,80,120,160].map((v,i)=>{const a=(-120+v/172.8*240)*Math.PI/180;return `<text x="${100+Math.sin(a)*55}" y="${104.5-Math.cos(a)*55}">${v}</text>`}).join('');
+  const g=document.getElementById('ticks');g.innerHTML=Array.from({length:13},(_,i)=>{const a=(-120+i*20)*Math.PI/180,r=i%3?70:64;return `<line x1="${100+Math.sin(a)*76}" y1="${100-Math.cos(a)*76}" x2="${100+Math.sin(a)*r}" y2="${100-Math.cos(a)*r}"/>`}).join('');document.getElementById('nums').innerHTML=[0,30,60,90,120].map((v,i)=>{const a=(-120+v*2)*Math.PI/180;return `<text x="${100+Math.sin(a)*55}" y="${104.5-Math.cos(a)*55}">${v}</text>`}).join('');
   addEventListener('error',e=>{const t=document.getElementById('ltxt');if(document.body.dataset.mode==='load'&&t)t.textContent='Не получилось запустить игру: '+(e.message||'не загрузился файл')},true);
 }</script>
 <script type="module" src="js/game.js"></script>
