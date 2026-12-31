@@ -6,14 +6,24 @@ export const HW = 5.2;             // половина ширины дороги
 export const DS = 2;               // шаг выборки маршрута, м
 // x (восток), z (юг), высота
 const CP = [
-  [-1010, -2790, 266], [-905, -2690, 263], [-800, -2575, 258], [-715, -2440, 252], [-672, -2290, 245], [-742, -2140, 237],
-  [-880, -2010, 227], [-862, -1860, 215], [-690, -1795, 205], [-530, -1700, 197], [-430, -1560, 188], [-465, -1400, 179],
-  [-590, -1270, 170], [-610, -1115, 158], [-470, -1005, 146], [-290, -965, 132], [-150, -865, 117], [-172, -705, 101],
-  [-300, -575, 88], [-322, -425, 74], [-205, -312, 61], [-40, -285, 50], [95, -205, 40], [195, -80, 31],
-  [335, -8, 25], [500, 8, 26], [660, -48, 29], [800, -62, 24], [950, 6, 18], [1110, 36, 20],
-  [1265, -14, 16], [1405, -48, 10], [1540, -22, 6.4], [1670, 36, 5], [1810, 66, 4.4], [1960, 60, 4.4], [2080, 6, 5],
+  // шахтёрский городок и мост
+  [-1010, -2790, 266], [-905, -2690, 263], [-800, -2575, 258], [-715, -2440, 252], [-676, -2325, 246], [-700, -2205, 242],
+  // подъём серпантином на перевал и спуск
+  [-775, -2120, 243], [-890, -2085, 249], [-968, -2052, 255], [-985, -2000, 258], [-940, -1968, 261], [-850, -1962, 266], [-770, -1950, 271], [-722, -1905, 273], [-752, -1858, 270],
+  [-838, -1842, 262], [-905, -1822, 254], [-922, -1772, 248], [-876, -1738, 242], [-780, -1735, 233], [-680, -1722, 224], [-580, -1672, 214], [-510, -1585, 203],
+  // деревня мельниц: петля через площадь
+  [-490, -1480, 193], [-500, -1395, 184], [-545, -1338, 178], [-612, -1322, 174], [-645, -1282, 170], [-628, -1232, 167], [-572, -1196, 163], [-548, -1138, 158], [-535, -1062, 151],
+  // увалы: зигзаг между полями
+  [-470, -1005, 145], [-350, -985, 135], [-215, -950, 124], [-140, -890, 116], [-150, -828, 110], [-205, -780, 105], [-212, -712, 99], [-248, -620, 91], [-330, -555, 83], [-358, -480, 76], [-320, -420, 70], [-235, -392, 64], [-130, -372, 57], [-30, -352, 51],
+  // спуск к морю двумя шпильками
+  [62, -330, 46], [102, -288, 42], [72, -250, 39], [6, -232, 35], [-18, -186, 32], [22, -148, 29], [100, -122, 27], [195, -78, 26],
+  // карниз над морем: бухты
+  [320, -14, 25], [450, 8, 26], [560, -16, 28], [628, -76, 29], [700, -98, 28], [762, -52, 25], [842, 4, 22], [960, 12, 19], [1080, 30, 19], [1168, 4, 18], [1222, -58, 15], [1300, -86, 12],
+  // порт: улица, поворот к морю, набережная
+  [1400, -92, 9.5], [1500, -96, 7], [1562, -84, 6], [1592, -42, 5.4], [1604, 10, 5], [1640, 48, 4.7], [1712, 62, 4.5], [1820, 66, 4.4], [1950, 62, 4.4], [2080, 30, 4.6],
 ];
-const ZB = [0, 4.4, 9.3, 15.2, 21.6, 30.7, 36]; // границы зон в номерах опорных точек
+// границы зон и приметные места — ближайшие к этим точкам
+const MARK = { z1: [-692, -2228], z2: [-498, -1530], z3: [-500, -1022], z4: [150, -100], z5: [1345, -90], v0: [-500, -1400], v1: [-556, -1170], bridge: [-679, -2350], quay: [1650, 51], finish: [1862, 66] };
 export const ZONES = [
   { name: 'Верхний Штрек', sub: 'шахтёрский городок' },
   { name: 'Перевал Трёх Облаков', sub: 'горная дорога' },
@@ -44,11 +54,10 @@ for (let i = 0; i < N; i++) { X[i] = pts[i][0]; Z[i] = pts[i][2]; }
 }
 for (let i = 0; i < N; i++) { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1), dx = X[b] - X[a], dz = Z[b] - Z[a], l = Math.hypot(dx, dz); TX[i] = dx / l; TZ[i] = dz / l; }
 for (let i = 4; i < N - 4; i++) { const c = TX[i - 4] * TZ[i + 4] - TZ[i - 4] * TX[i + 4]; CUR[i] = Math.asin(clamp(c, -1, 1)) / (8 * DS); } // >0 — поворот направо
-export const cpS = CP.map((p) => { let b = 0, bd = 1e9; for (let i = 0; i < N; i++) { const d = (X[i] - p[0]) ** 2 + (Z[i] - p[1]) ** 2; if (d < bd) { bd = d; b = i; } } return b * DS; });
-const sAt = (k) => { const i = Math.floor(k), f = k - i; return i >= cpS.length - 1 ? cpS[cpS.length - 1] : lerp(cpS[i], cpS[i + 1], f); };
-export const ZS = ZB.map(sAt); ZS[ZS.length - 1] = LEN;
-export const START = 96, FINISH = Math.round(sAt(34.15));
-export const VILLAGE = [sAt(11.35), sAt(12.75)], QUAY = sAt(32.9);
+const sOf = (p) => { let b = 0, bd = 1e9; for (let i = 0; i < N; i++) { const d = (X[i] - p[0]) ** 2 + (Z[i] - p[1]) ** 2; if (d < bd) { bd = d; b = i; } } return b * DS; };
+export const ZS = [0, sOf(MARK.z1), sOf(MARK.z2), sOf(MARK.z3), sOf(MARK.z4), sOf(MARK.z5), LEN];
+export const START = 96, FINISH = sOf(MARK.finish);
+export const VILLAGE = [sOf(MARK.v0), sOf(MARK.v1)], QUAY = sOf(MARK.quay);
 export function zoneW(s) {
   const o = [0, 0, 0, 0, 0, 0]; let t = 0;
   for (let i = 0; i < 6; i++) { const a = i ? sstep(ZS[i] - 60, ZS[i] + 60, s) : 1, b = i < 5 ? 1 - sstep(ZS[i + 1] - 60, ZS[i + 1] + 60, s) : 1; o[i] = a * b; t += o[i]; }
@@ -63,8 +72,8 @@ for (let i = 0; i < N; i++) {
 }
 
 // ---------- ущелье и мост
-export const BR = (() => { const s = sAt(3.62), i = Math.round(s / DS); return { s, half: 34, x: X[i], z: Z[i], tx: TX[i], tz: TZ[i], y: Y[i] }; })();
-function carve(x, z) {
+export const BR = (() => { const s = sOf(MARK.bridge), i = Math.round(s / DS); return { s, half: 34, x: X[i], z: Z[i], tx: TX[i], tz: TZ[i], y: Y[i] }; })();
+export function carve(x, z) {
   const dx = x - BR.x, dz = z - BR.z; let along = dx * BR.tx + dz * BR.tz; const lat = -dx * BR.tz + dz * BR.tx;
   along += Math.sin(lat / 75) * 26 * sstep(20, 140, Math.abs(lat));
   const w = 21 + Math.abs(lat) * 0.03; if (Math.abs(along) > w * 2) return 0;
@@ -120,7 +129,7 @@ export const coastA = new Float32Array(CN);
   for (let i = 0; i < N; i++) if (Z[i] > -330 && X[i] > 150) { const k = Math.round((X[i] - CX0) / CSTEP); for (let j = -3; j <= 3; j++) mn[k + j] = Math.max(mn[k + j], Z[i]); }
   for (let k = 0; k < CN; k++) {
     const x = CX0 + k * CSTEP, wob = fbm(x / 420, 2.2, 4) * 190 + 60;
-    if (mn[k] > -1e8) t[k] = Math.max(mn[k], -70) + 40 + noise(x / 75, 7) * 9; else t[k] = x < 300 ? 95 + wob * sstep(200, -200, x) : 40 + wob * sstep(2150, 2600, x) - 120 * sstep(2100, 2500, x);
+    if (mn[k] > -1e8) t[k] = Math.max(mn[k], -112) + 40 + noise(x / 75, 7) * 9; else t[k] = x < 300 ? 95 + wob * sstep(200, -200, x) : 40 + wob * sstep(2150, 2600, x) - 120 * sstep(2100, 2500, x);
   }
   for (let k = 0; k < CN; k++) { let s = 0, w = 0; for (let j = -8; j <= 8; j++) { const q = Math.exp(-(j * j) / 14); s += t[clamp(k + j, 0, CN - 1)] * q; w += q; } coastA[k] = s / w; }
   // набережная: море у самой стенки
@@ -147,7 +156,7 @@ export function land(x, z, d) {
     h = lerp(-7 - Math.min(18, Math.max(0, -c) * 0.12), h, k);
   }
   if (c < -200) for (const q of ISLES) { const dx = (x - q[0]) / q[2], dz = (z - q[1]) / (q[2] * 0.62), r = dx * dx + dz * dz; if (r < 3) h = Math.max(h, -9 + (q[3] + 9) * Math.exp(-r * 1.7) * (0.8 + 0.5 * fbm(x / 120, z / 120, 3) + 0.25 * noise(x / 40, z / 40))); }
-  const g = carve(x, z); if (g > 0) h -= g * GORGE_D * (0.9 + 0.15 * noise(x / 18, z / 18));
+  const g = carve(x, z); if (g > 0) h -= g * GORGE_D * (0.92 + 0.12 * noise(x / 18, z / 18) * (1 - g));
   return h;
 }
 export function heightAt(x, z) {
@@ -206,8 +215,12 @@ export function groundCol(x, z, h, sl, d, s, o) {
 
 // ---------- занятые места (дома, мельницы)
 const occ = new Set(); const ok = (x, z) => `${Math.round(x / 4)},${Math.round(z / 4)}`;
-export function occupy(x, z, r) { for (let a = -r; a <= r; a += 3) for (let b = -r; b <= r; b += 3) if (a * a + b * b <= r * r) occ.add(ok(x + a, z + b)); }
+export const SM = []; // мелкие предметы на обочине: фонари, лотки, мачты
+export function occupy(x, z, r) { if (r <= 2.6) SM.push([x, z, r]); for (let a = -r; a <= r; a += 3) for (let b = -r; b <= r; b += 3) if (a * a + b * b <= r * r) occ.add(ok(x + a, z + b)); }
 export const isFree = (x, z) => !occ.has(ok(x, z));
+export const freeR = (x, z, r) => { for (let a = -r; a <= r; a += 3) for (let b = -r; b <= r; b += 3) if (a * a + b * b <= r * r + 1 && occ.has(ok(x + a, z + b))) return false; return true; };
+// дальность, на которую объект помещается, не задевая ни одну ветку дороги
+export const clearOf = (x, z, r) => { const q = nearest(x, z, {}); return q.i < 0 || q.d > HW + r; };
 // боковые пределы: где стена или парапет — жёсткие
-export const LIM = { L: new Float32Array(N).fill(HW + 6), R: new Float32Array(N).fill(HW + 6) };
+export const LIM = { L: new Float32Array(N).fill(HW + 9.5), R: new Float32Array(N).fill(HW + 9.5) };
 export function wall(side, s0, s1, lim) { const A = side > 0 ? LIM.R : LIM.L; for (let i = Math.max(0, Math.floor(s0 / DS)); i <= Math.min(N - 1, Math.ceil(s1 / DS)); i++) A[i] = Math.min(A[i], lim); }

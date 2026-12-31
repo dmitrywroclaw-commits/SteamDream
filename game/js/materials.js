@@ -44,10 +44,10 @@ export const U = {
   uSunDir: { value: new THREE.Vector3(0.4, 0.6, 0.2).normalize() }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uAmbSky: { value: new THREE.Color(0.5, 0.6, 0.8) }, uAmbGnd: { value: new THREE.Color(0.4, 0.4, 0.3) },
   uFogCol: { value: new THREE.Color(0.7, 0.8, 0.9) }, uFogSun: { value: new THREE.Color(1, 0.9, 0.7) }, uFogD: { value: 1 / 2200 }, uTime: { value: 0 }, uLamp: { value: 0 },
   uNoise: { value: noiseTex }, uShadowMap: { value: noiseTex }, uShadowMat: { value: new THREE.Matrix4() }, uShadowOn: { value: 0 }, uShadowPx: { value: 1 / 2048 },
-  uZen: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uCloudLit: { value: new THREE.Color() }, uCloudSh: { value: new THREE.Color() }, uFocus: { value: new THREE.Vector3() },
+  uZen: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uCloudLit: { value: new THREE.Color() }, uCloudSh: { value: new THREE.Color() }, uFocus: { value: new THREE.Vector3() }, uGust: { value: 0 }, uCheer: { value: 0 },
 };
 const COMMON = /* glsl */`
-uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uFocus; uniform float uFogD,uTime,uLamp,uShadowOn,uShadowPx;
+uniform vec3 uSunDir,uSunCol,uAmbSky,uAmbGnd,uFogCol,uFogSun,uFocus; uniform float uGust,uCheer,uFogD,uTime,uLamp,uShadowOn,uShadowPx;
 uniform sampler2D uNoise,uShadowMap; uniform mat4 uShadowMat;
 #define PI 3.14159265
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -110,7 +110,7 @@ void main(){${INST}
   vI=fract(im[3][0]*.37+im[3][2]*.73);
  #endif
  vec4 w=modelMatrix*im*vec4(p,1.);
- if(aK.x>7.5&&aK.x<8.5){float t=uTime*2.6+w.x*.7+w.z*.6;float a=abs(aK.y);w.x+=sin(t+w.y*1.9)*.07*a;w.z+=cos(t*.9+w.y*2.3)*.09*a;w.y+=sin(t*1.3+w.x)*.035*a;}
+ if(aK.x>7.5&&aK.x<8.5){float t=uTime*(2.6+uGust*0.)+w.x*.7+w.z*.6;float a=abs(aK.y)*(1.+uGust*1.5);w.x+=sin(t+w.y*1.9)*.07*a;w.z+=cos(t*.9+w.y*2.3)*.09*a;w.y+=sin(t*1.3+w.x)*.035*a;}
  vW=w.xyz;vP=position;vPN=normal;vN=normalize(mat3(modelMatrix)*mat3(im)*normal);vU=uv;vK=aK;
  gl_Position=projectionMatrix*viewMatrix*w;
 }`;
@@ -225,7 +225,7 @@ void main(){vec3 N=normalize(vN);float x=vR.x,s=vR.y,ax=abs(x);vec2 p=vW.xz;floa
  gl_FragColor=vec4(fogIt(c,vW),paintMask(vW)*.8);}` });
 
 // ---------- трава, цветы, пшеница
-const windFn = /* glsl */`vec2 wind(vec2 p){float t=uTime*1.5;float g=nz(p/95.-uTime*vec2(.045,.02)).r;return vec2(sin(t+p.x*.3+p.y*.2)*.35+g*2.-.8,cos(t*.8+p.y*.3)*.25+g*.9-.35);}`;
+const windFn = /* glsl */`vec2 wind(vec2 p){float t=uTime*1.5;float g=nz(p/95.-uTime*vec2(.045,.02)).r;float k=1.+uGust*1.7;return vec2(sin(t*k+p.x*.3+p.y*.2)*.35+g*2.-.8+uGust*1.1,cos(t*.8*k+p.y*.3)*.25+g*.9-.35+uGust*.45);}`;
 export const grassMat = mat({ side: THREE.DoubleSide, vs: windFn + GRASS + /* glsl */`
 attribute vec4 aI;attribute vec4 aG;varying vec3 vW,vC;varying float vH;
 void main(){float D=distance(aI.xyz,cameraPosition);float sc=aG.w*(1.-smoothstep(75.,130.,D));float a=aI.w;vec3 p=position;p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;p*=vec3(sc,sc,sc);vec2 w=wind(aI.xz)*.26*position.y*position.y;p.xz+=w*sc;
@@ -324,10 +324,10 @@ void main(){vec2 q=vec2(v.x*2.,v.y);vec2 w=(vec2(nz(q*.55+o).r,nz(q*.55+o+.37).r
 // ---------- клубы пара и пыли
 export const puffMat = mat({ transparent: true, depthWrite: false, vs: /* glsl */`
 attribute vec4 aI;attribute vec4 aG;varying vec2 vQ;varying vec4 vG;varying vec3 vW;varying float vS;void main(){vG=aG;vQ=position.xy;vS=fract(aI.x*3.1+aI.z*1.7+aG.w*.0);float r=vS*6.;vec3 q=aI.xyz+(vec4(position.xy*aI.w,0.,0.)*viewMatrix).xyz;vW=q;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`, fs: /* glsl */`
-varying vec2 vQ;varying vec4 vG;varying vec3 vW;varying float vS;void main(){float n=nz(vQ*.16+vG.w*.11+vec2(vG.r*3.,vG.b)).g*.6+nz(vQ*.33+vG.w*.07).g*.4;float r=length(vQ)+(n-.5)*.95;float a=(1.-smoothstep(.62,.74,r));float er=smoothstep(vG.w-.15,vG.w+.1,n+ (1.-length(vQ))*.55);a*=mix(1.,er,step(.01,vG.w));if(a<.02)discard;
+varying vec2 vQ;varying vec4 vG;varying vec3 vW;varying float vS;void main(){float n=nz(vQ*.16+vG.w*.11+vec2(vG.r*3.,vG.b)).g*.6+nz(vQ*.33+vG.w*.07).g*.4;float r=length(vQ)+(n-.5)*.72;float a=(1.-smoothstep(.56,.8,r));float er=smoothstep(vG.w-.15,vG.w+.1,n+ (1.-length(vQ))*.55);a*=mix(1.,er,step(.01,vG.w));if(a<.02)discard;
  vec3 S=(viewMatrix*vec4(uSunDir,0.)).xyz;float l=dot(vec3(vQ,sqrt(max(0.,1.-dot(vQ,vQ)))),S)+(n-.5)*.9;l=smoothstep(-.1,.15,l)*.6+smoothstep(.35,.6,l)*.4;vec3 c=vG.rgb*(uAmbSky*.55+.3+uSunCol*(.14+.42*l));gl_FragColor=vec4(fogIt(c,vW),a*.9*(1.-smoothstep(.5,1.,vG.w)));}` });
 export const chimneyMat = mat({ transparent: true, depthWrite: false, vs: /* glsl */`
-attribute vec4 aI;attribute vec4 aG;varying vec2 vQ;varying vec4 vG;varying vec3 vW;void main(){float t=fract(uTime*aG.y+aI.w);float s=aG.x*(.45+t*2.6);vec3 c=aI.xyz+vec3(t*t*9.+t*3.,t*13.*(1.-t*.25),t*t*4.)*aG.z;c.x+=sin(t*7.+aI.w*20.)*.5*t*aG.x;vG=vec4(vec3(aG.w),t);vQ=position.xy;vec3 q=c+(vec4(position.xy*s,0.,0.)*viewMatrix).xyz;vW=q;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`, fs: puffMat.fragmentShader.replace(COMMON + LIGHT, '').replace('varying float vS;', '') });
+attribute vec4 aI;attribute vec4 aG;varying vec2 vQ;varying vec4 vG;varying vec3 vW;void main(){float t=fract(uTime*aG.y+aI.w);float s=aG.x*(.5+t*3.4);float wd=(t*t*9.+t*3.)*(1.+uGust*.8);vec3 c=aI.xyz+vec3(wd*.93,t*10.*(1.-t*.3),wd*.37)*aG.z;c.x+=sin(t*7.+aI.w*20.)*.5*t*aG.x;vG=vec4(vec3(aG.w),t);vQ=position.xy;vec3 q=c+(vec4(position.xy*s,0.,0.)*viewMatrix).xyz;vW=q;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`, fs: puffMat.fragmentShader.replace(COMMON + LIGHT, '').replace('varying float vS;', '') });
 
 // ---------- птицы
 export const birdMat = mat({ side: THREE.DoubleSide, vs: /* glsl */`
@@ -338,7 +338,7 @@ varying vec3 vW;varying float vL;void main(){vec3 c=mix(vec3(.97),vec3(.45,.48,.
 export const crowdMat = mat({ vc: true, side: THREE.DoubleSide, vs: /* glsl */`
 attribute vec2 aK;attribute vec4 aS;varying vec3 vW,vN,vC;varying float vG;
 vec3 cloth2(float k){k=floor(k*6.);return k<1.?vec3(.52,.13,.10):k<2.?vec3(.10,.25,.31):k<3.?vec3(.62,.36,.08):k<4.?vec3(.20,.28,.12):k<5.?vec3(.26,.14,.30):vec3(.60,.48,.33);}
-void main(){${INST} vec3 p=position,n=normal;vec3 o=(modelMatrix*im[3]).xyz;float h=fract(o.x*.713+o.z*.391),id=h*6.28;float t=uTime*(5.5+h*2.)+id*7.;vec3 f=uFocus-o;float D=length(f);float near=1.-smoothstep(12.,70.,D);
+void main(){${INST} vec3 p=position,n=normal;vec3 o=(modelMatrix*im[3]).xyz;float h=fract(o.x*.713+o.z*.391),id=h*6.28;float t=uTime*(5.5+h*2.)+id*7.;vec3 f=uFocus-o;float D=length(f);float near=max(1.-smoothstep(12.,70.,D),uCheer*(1.-smoothstep(60.,170.,D)));
  if(aS.z>.5){vec3 l=vec3(dot(f,im[0].xyz),0.,dot(f,im[2].xyz));float a=clamp(atan(l.x,l.z),-1.15,1.15)*smoothstep(75.,30.,D)+sin(uTime*.7+id)*.12*(1.-near);float c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
  else if(aS.w>.5&&aS.w<2.5){float up=smoothstep(.2,.9,near*1.2-fract(id*3.7)*.5+aS.w*.12);float a=(2.45+sin(t)*.36)*up+(1.-up)*.07;a*=sign(aS.x)*(aS.w>1.5?step(.45,fract(id*5.1)):1.);float c=cos(a),s=sin(a);mat2 R=mat2(c,s,-s,c);p.xy=aS.xy+R*(p.xy-aS.xy);n.xy=R*n.xy;}
  p.y+=abs(sin(t*.5))*.07*near*step(.3,fract(id*2.3));p.x+=sin(uTime*1.3+id)*.012*p.y;

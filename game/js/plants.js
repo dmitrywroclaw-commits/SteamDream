@@ -36,7 +36,7 @@ for (const k in kinds) { const q = kinds[k]; q.near = treeGeo(q.b, q.t, q.n, q.s
 
 export class Forest {
   constructor(scene) { this.scene = scene; this.cells = new Map(); this.list = []; this.shadeG = new Float32Array(1300 * 1100); }
-  add(kind, x, z, s = 1, y = null) {
+  add(kind, x, z, s = 1, y = null) { if (!T.clearOf(x, z, 2.4)) return;
     if (y === null) y = T.heightAt(x, z); const k = `${kind}|${Math.floor(x / 200)}|${Math.floor(z / 200)}`; let c = this.cells.get(k); if (!c) this.cells.set(k, (c = { kind, a: [] })); c.a.push([x, y, z, s]);
     if (kind !== 'vine') { const R = (kind === 'bush' ? 1.2 : kind === 'cypress' ? 1.6 : 3.6) * s, n = Math.ceil(R / 4); const cx = Math.floor((x + 2400) / 4), cz = Math.floor((z + 3800) / 4); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const i = cx + a, j = cz + b; if (i < 0 || j < 0 || i >= 1300 || j >= 1100) continue; const d = Math.hypot(a, b) * 4; this.shadeG[j * 1300 + i] = Math.min(1, this.shadeG[j * 1300 + i] + (1 - sstep(R * 0.4, R + 4, d)) * 0.8); } }
   }
@@ -44,15 +44,15 @@ export class Forest {
   scatter() {
     const r = rng(2024), pc = {};
     for (let x = -2200; x < 2700; x += 8.5) for (let z = -3650; z < 420; z += 8.5) {
-      const d0 = T.roadDist(x, z); if (d0 > 330) continue; const px = x + r.r(-4, 4), pz = z + r.r(-4, 4), q = T.nearest(px, pz); if (q.i < 0 || q.d < T.HW + 4.5) continue; const s = q.s, w = T.zoneW(s), zn = T.zoneAt(s);
-      if (Math.abs(s - T.BR.s) < T.BR.half + 6 && q.d < 16) continue; if (!T.isFree(px, pz)) continue; const n = fbm(px / 95, pz / 95, 3) * 1.3, u = r();
+      const d0 = T.roadDist(x, z); if (d0 > 330) continue; const px = x + r.r(-4, 4), pz = z + r.r(-4, 4), q = T.nearest(px, pz); if (q.i < 0 || q.d < T.HW + 5) continue; const near = q.d < T.HW + 10.6; const s = q.s, w = T.zoneW(s), zn = T.zoneAt(s);
+      if (Math.abs(s - T.BR.s) < T.BR.half + 6 && q.d < 16) continue; if (s > T.QUAY - 60 && q.lat > 0) continue; if (!T.isFree(px, pz)) continue; const n = fbm(px / 95, pz / 95, 3) * 1.3, u = r();
       const F = T.fieldness(px, pz, q.d); let kind = null, sc = r.r(0.8, 1.35);
       if (F > 0.5) { const t = T.parcel(px, pz, pc); if (t.type === 5 && u < 0.55) { kind = pc.rnd > 0.5 ? 'olive' : 'round'; sc *= 0.85; } else if (t.type === 0 && u < 0.05) kind = 'oak'; else if (Math.min(t.fu, 1 - t.fu) * 74 < 3.2 && u < 0.22) kind = r() < 0.3 ? 'cypress' : r() < 0.5 ? 'bush' : 'round'; }
       else {
         const dens = w[0] * 0.10 + w[1] * (0.32 + n * 0.75) + w[2] * (0.08 + n * 0.42) + w[3] * (0.06 + n * 0.35) + w[4] * (0.16 + n * 0.4) + w[5] * 0.16, nearK = sstep(T.HW + 4, 40, q.d) * 0.75 + 0.25; if (u > dens * nearK) continue; const v = r();
         kind = zn === 0 ? (v < 0.5 ? 'fir' : v < 0.75 ? 'bush' : 'round') : zn === 1 ? (v < 0.55 + n * 0.3 ? 'fir' : v < 0.8 ? 'oak' : 'bush') : zn === 2 ? (v < 0.4 ? 'oak' : v < 0.7 ? 'round' : v < 0.85 ? 'bush' : 'poplar') : zn === 3 ? (v < 0.35 ? 'oak' : v < 0.6 ? 'cypress' : v < 0.8 ? 'round' : 'bush') : (v < 0.36 ? 'pine' : v < 0.56 ? 'cypress' : v < 0.78 ? 'olive' : 'bush');
       }
-      if (!kind) continue; if (kind === 'pine' && q.lat > 0 && zn === 4 && r() < 0.6) kind = 'bush';
+      if (!kind) continue; if (near) { if (r() < 0.5) continue; kind = 'bush'; } if (kind === 'pine' && q.lat > 0 && zn === 4 && r() < 0.6) kind = 'bush';
       const h = T.heightAt(px, pz); if (h < 2.8) continue; const sl = T.slopeAt(px, pz); if (sl > (kind === 'fir' ? 1.05 : 0.85)) continue; this.add(kind, px, pz, sc * (q.d < 12 ? 0.8 : 1), h - 0.1);
     }
     for (let x = -2200; x < 2700; x += 21) for (let z = -3650; z < 420; z += 21) { // дальние рощи
@@ -60,7 +60,7 @@ export class Forest {
     }
     // виноградники: ряды вдоль лоскута
     const PA = 0.42, ca = Math.cos(PA), sa = Math.sin(PA);
-    for (let x = -1100; x < 1700; x += 2.35) for (let z = -1150; z < -100; z += 1.0) { const d0 = T.roadDist(x, z); if (d0 > 165) continue; T.parcel(x, z, pc); if (pc.type !== 2) continue; const m = pc.fv * 47 / 3, fr = m - Math.floor(m); if (Math.abs(fr) > 1 / 3 * 0.99) continue; const F = T.fieldness(x, z, d0); if (F < 0.6 || pc.fu < 0.03 || pc.fu > 0.97 || pc.fv < 0.05 || pc.fv > 0.95) continue; const q = T.nearest(x, z); if (q.i < 0 || q.d < T.HW + 7 || !T.isFree(x, z)) continue; const off = (0 - fr) * 3 + 0.02; this.add('vine', x - sa * off, z + ca * off, 1); }
+    for (let x = -1100; x < 1700; x += 2.35) for (let z = -1150; z < -100; z += 1.0) { const d0 = T.roadDist(x, z); if (d0 > 165) continue; T.parcel(x, z, pc); if (pc.type !== 2) continue; const m = pc.fv * 47 / 3, fr = m - Math.floor(m); if (Math.abs(fr) > 1 / 3 * 0.99) continue; const F = T.fieldness(x, z, d0); if (F < 0.6 || pc.fu < 0.03 || pc.fu > 0.97 || pc.fv < 0.05 || pc.fv > 0.95) continue; const q = T.nearest(x, z); if (q.i < 0 || q.d < T.HW + 10.6 || !T.isFree(x, z)) continue; const off = (0 - fr) * 3 + 0.02; this.add('vine', x - sa * off, z + ca * off, 1); }
   }
   build() {
     const d = new THREE.Object3D(), r = rng(7), PA = 0.42;
@@ -78,6 +78,6 @@ export function makeRocks(scene) {
   const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + noise(x * 1.4 + 3, z * 1.4 + y) * 0.42 + noise(x * 3 + y * 2, z * 3) * 0.14; p.setXYZ(i, x * k, y * k * 0.78, z * k); } g.computeVertexNormals();
   const n = p.count, a = new Float32Array(n * 2), c = new Float32Array(n * 3).fill(1); for (let i = 0; i < n; i++) { a[i * 2] = 0; a[i * 2 + 1] = 1; } g.setAttribute('aK', new THREE.BufferAttribute(a, 2)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.deleteAttribute('uv'); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
   const r = rng(55), cells = new Map(), d = new THREE.Object3D();
-  for (let s = 40; s < T.LEN - 20; s += 5) { const z = T.zoneAt(s), dn = [0.12, 0.75, 0.3, 0.12, 0.5, 0][z]; for (let k = 0; k < 2; k++) { if (r() > dn) continue; const lat = r.sign() * (T.HW + 2.6 + r() ** 2 * 46), p2 = T.at(s, lat); if (!T.isFree(p2.x, p2.z) || Math.abs(s - T.BR.s) < T.BR.half + 4) continue; const q = T.nearest(p2.x, p2.z); if (q.d < T.HW + 2.2 || (T.fieldness(p2.x, p2.z, q.d) > 0.4)) continue; const far = sstep(8, 30, q.d), sc = r.r(0.25, 0.7) + far * r.r(0, 2.4) * (z === 1 || z === 4 ? 1 : 0.4); const key = Math.floor(s / 120); if (!cells.has(key)) cells.set(key, []); cells.get(key).push([p2.x, T.heightAt(p2.x, p2.z) + sc * 0.12, p2.z, sc, z]); } }
+  for (let s = 40; s < T.LEN - 20; s += 5) { const z = T.zoneAt(s), dn = [0.12, 0.75, 0.3, 0.12, 0.5, 0][z]; for (let k = 0; k < 2; k++) { if (r() > dn) continue; const lat = r.sign() * (T.HW + 2.6 + r() ** 2 * 46), p2 = T.at(s, lat); if (!T.isFree(p2.x, p2.z) || Math.abs(s - T.BR.s) < T.BR.half + 4) continue; const q = T.nearest(p2.x, p2.z); if (q.d < T.HW + 2.2 || (T.fieldness(p2.x, p2.z, q.d) > 0.4)) continue; const far = q.d > T.HW + 11.5 ? sstep(8, 30, q.d) : 0, sc = r.r(0.2, 0.5) + far * r.r(0, 2.4) * (z === 1 || z === 4 ? 1 : 0.4); const key = Math.floor(s / 120); if (!cells.has(key)) cells.set(key, []); cells.get(key).push([p2.x, T.heightAt(p2.x, p2.z) + sc * 0.12, p2.z, sc, z]); } }
   for (const l of cells.values()) { const m = new THREE.InstancedMesh(g, M.worldMat, l.length); l.forEach((q, i) => { d.position.set(q[0], q[1], q[2]); d.rotation.set(r.r(-0.3, 0.3), r() * TAU, r.r(-0.3, 0.3)); d.scale.set(q[3] * r.r(0.8, 1.3), q[3] * r.r(0.7, 1.2), q[3]); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, new THREE.Color(q[4] >= 4 ? '#d8c6a4' : r.pick(['#a79884', '#b5a58f', '#9a9188']))); }); m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); }
 }

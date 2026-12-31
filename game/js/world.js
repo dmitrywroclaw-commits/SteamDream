@@ -12,8 +12,9 @@ const KEY = [
   { p: 0.2, zen: '#1f6cc2', mid: '#6fbbe8', hor: '#e9f2dc', sun: '#ffeab8', si: 1.12, amb: '#86a9e4', ai: 0.6, gnd: '#8f9a5c', gi: 0.46, fog: '#a9cfe6', fs: '#fff0c8', d: 3000, az: -5, el: 40, lit: '#fffaf0', sh: '#9fb8e0', lamp: 0.1 },
   { p: 0.4, zen: '#155fc0', mid: '#55aeec', hor: '#d5f0f4', sun: '#fff3d0', si: 1.13, amb: '#84aeee', ai: 0.6, gnd: '#8ea650', gi: 0.48, fog: '#a5d2ee', fs: '#eef6e4', d: 3400, az: 38, el: 50, lit: '#ffffff', sh: '#9dbbe6', lamp: 0 },
   { p: 0.6, zen: '#1c66c0', mid: '#66b4ea', hor: '#f2f1d2', sun: '#ffecb8', si: 1.15, amb: '#8caae2', ai: 0.58, gnd: '#a89c50', gi: 0.5, fog: '#b2d2e4', fs: '#fff0c0', d: 3200, az: 92, el: 44, lit: '#fffaea', sh: '#a5b6de', lamp: 0 },
-  { p: 0.8, zen: '#2166b4', mid: '#74b8e0', hor: '#fde6b6', sun: '#ffdf9f', si: 1.17, amb: '#8ea6da', ai: 0.58, gnd: '#b09a62', gi: 0.5, fog: '#b9d0dc', fs: '#ffe3a8', d: 3000, az: 124, el: 33, lit: '#fff2d2', sh: '#a6b0d6', lamp: 0.15 },
-  { p: 1, zen: '#3a66ae', mid: '#93b6dc', hor: '#ffcd92', sun: '#ffc985', si: 1.18, amb: '#9a9fd2', ai: 0.62, gnd: '#b28a68', gi: 0.5, fog: '#cdc6cf', fs: '#ffd092', d: 2700, az: 143, el: 22, lit: '#ffe4bc', sh: '#a898c0', lamp: 1 },
+  { p: 0.76, zen: '#2166b4', mid: '#74b8e0', hor: '#fde6b6', sun: '#ffdf9f', si: 1.17, amb: '#8ea6da', ai: 0.58, gnd: '#b09a62', gi: 0.5, fog: '#b9d0dc', fs: '#ffe3a8', d: 3000, az: 124, el: 33, lit: '#fff2d2', sh: '#a6b0d6', lamp: 0.15 },
+  { p: 0.92, zen: '#3563ac', mid: '#8fb2dc', hor: '#ffd29a', sun: '#ffcb88', si: 1.2, amb: '#949fd6', ai: 0.6, gnd: '#b48a66', gi: 0.5, fog: '#cbc6d2', fs: '#ffd294', d: 2700, az: 140, el: 21, lit: '#ffe2b6', sh: '#a294c4', lamp: 0.75 },
+  { p: 1, zen: '#3d559f', mid: '#a398c8', hor: '#ffb078', sun: '#ffab62', si: 1.26, amb: '#a59ac6', ai: 0.62, gnd: '#c08a68', gi: 0.54, fog: '#d3b4bd', fs: '#ffb878', d: 2500, az: 150, el: 13, lit: '#ffd0a0', sh: '#9a80b8', lamp: 1 },
 ].map((k) => ({ ...k, zen: c(k.zen), mid: c(k.mid), hor: c(k.hor), sun: c(k.sun).multiplyScalar(k.si), amb: c(k.amb).multiplyScalar(k.ai * 1.5), gnd: c(k.gnd).multiplyScalar(k.gi * 1.8), fog: c(k.fog), fs: c(k.fs), lit: c(k.lit), sh: c(k.sh) }));
 export function setDay(p) {
   p = clamp(p, 0, 1); let i = 0; while (i < KEY.length - 2 && p > KEY[i + 1].p) i++; const a = KEY[i], b = KEY[i + 1], t = sstep(a.p, b.p, p);
