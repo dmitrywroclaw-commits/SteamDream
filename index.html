@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>SteamDream: гонки на паровых автомобилях</title>
+<meta name="description" content="Две рисованные гонки на старинных паровых автомобилях: «Медь и море», дорога к порту на закате, и «Медь и снег», новогодняя миссия. Играть можно прямо в браузере.">
+<meta property="og:title" content="SteamDream: гонки на паровых автомобилях">
+<meta property="og:description" content="Две рисованные гонки прямо в браузере: «Медь и море» и новогодняя «Медь и снег».">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12263f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e0a83e' d='M14 1h4l1 4 3 1 3-2 3 3-2 3 1 3 4 1v4l-4 1-1 3 2 3-3 3-3-2-3 1-1 4h-4l-1-4-3-1-3 2-3-3 2-3-1-3-4-1v-4l4-1 1-3-2-3 3-3 3 2 3-1z'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2312263f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Yeseva+One&display=swap">
+<style>
+:root{--ink:#12263f;--foam:#fffaf0;--brass:#e0a83e;--red:#d23f2b;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{display:flex;flex-direction:column;min-height:100dvh;background:var(--ink);color:var(--foam);font:500 19px/1.4 "Alegreya Sans",system-ui,sans-serif}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400}
+header,footer{display:flex;justify-content:space-between;align-items:baseline;gap:6px 28px;flex-wrap:wrap;padding:12px clamp(16px,2.6vw,40px)}
+h1{font-size:26px;line-height:1.1;color:var(--brass)}
+footer{font-size:17px;color:#c9d3df}
+main{position:relative;flex:1 0 auto;display:flex;min-height:440px;border-block:4px solid var(--brass)}
+.game{position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:24px;padding:clamp(20px,3.4vw,52px);overflow:hidden;color:var(--foam);text-decoration:none;transition:flex-grow .5s cubic-bezier(.2,.8,.2,1)}
+.game+.game{border-left:4px solid var(--brass)}
+.game img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.sea img{object-position:72% 60%}.snow img{object-position:46% 60%}
+.game:before{content:"";position:absolute;inset:0;z-index:1}
+.sea:before{background:linear-gradient(#2b2a63e6,#2b2a6300 46%)}
+.snow:before{background:linear-gradient(#0b1743f0,#0b174300 46%)}
+.game>*{position:relative;z-index:2}.game>img{position:absolute;z-index:0}
+h2{font-size:clamp(42px,5.4vw,92px);line-height:.95;text-wrap:balance}
+.game p{margin-top:14px;max-width:25em;font-size:clamp(18px,1.4vw,22px);font-weight:700;text-wrap:pretty}
+.play{padding:13px 34px;border-radius:14px;background:var(--red);color:#fff;font-weight:800;font-size:23px;box-shadow:0 6px 0 #0006;transition:transform .15s,box-shadow .15s}
+.snow .play{align-self:flex-end}
+.game:active .play{transform:translateY(4px);box-shadow:0 2px 0 #0006}
+.game:focus-visible{outline:5px solid #fff;outline-offset:-9px}
+@media(hover:hover){.game:hover{flex-grow:1.16}.game:hover img{transform:scale(1.035)}.game:hover .play{transform:translateY(-2px);box-shadow:0 8px 0 #0006}}
+@media(max-width:760px){main{flex-direction:column}.game{min-height:max(330px,42dvh);flex:1 0 auto}.game+.game{border-left:0;border-top:4px solid var(--brass)}.game img{object-position:50% 78%}h2{font-size:44px}body{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>SteamDream</h1><p>Две гонки на паровых автомобилях. Выбирайте дорогу.</p></header>
+<main>
+  <a class="game sea" href="game/">
+    <img src="site/sea.jpg" width="1400" height="1200" alt="Марта на паровом автомобиле у причала на закате, позади колёсный пароход">
+    <div><h2>Медь и море</h2><p>От шахт через горы к порту. Пароход уходит вокруг света, свободна одна каюта, и её получит первый.</p></div>
+    <span class="play">Играть</span>
+  </a>
+  <a class="game snow" href="newyear/">
+    <img src="site/snow.jpg" width="1400" height="1200" alt="Марта в вязаной шапке машет рукой, позади огромная ёлка, салют и северное сияние">
+    <div><h2>Медь и снег</h2><p>Новогодняя миссия. Привезите игрушку к полуночи первым, и она засияет на макушке огромной ёлки.</p></div>
+    <span class="play">Играть</span>
+  </a>
+</main>
+<footer><p>Играется прямо в браузере, удобнее с клавиатурой.</p><p>Загрузка занимает несколько секунд.</p></footer>
+</body>
+</html>

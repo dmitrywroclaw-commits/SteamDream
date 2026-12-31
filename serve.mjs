@@ -1,5 +1,7 @@
 // Локальный сервер: node serve.mjs
+//   http://localhost:8137/              — стартовая страница с выбором игры
 //   http://localhost:8137/game/         — версия в разработке
+//   http://localhost:8137/newyear/      — новогодняя миссия
 //   http://localhost:8137/v1-original/  — первая версия, для сравнения
 // С флагом --shots принимает кадры от страницы: POST /__shot?name=имя → папка .shots
 import http from 'node:http';
@@ -17,9 +19,8 @@ http.createServer((q, s) => {
     q.on('end', () => { fs.mkdirSync(path.join(root, '.shots'), { recursive: true }); fs.writeFileSync(path.join(root, '.shots', `${name}.jpg`), Buffer.from(Buffer.concat(parts).toString().split(',')[1] || '', 'base64')); s.writeHead(200).end('ok'); });
     return;
   }
-  if (u.pathname === '/') { s.writeHead(302, { location: '/game/' }).end(); return; }
   let f = path.join(root, path.normalize(decodeURIComponent(u.pathname)));
   if (f !== root && !f.startsWith(root + path.sep)) { s.writeHead(403).end(); return; }
   if (u.pathname.endsWith('/')) f = path.join(f, 'index.html');
   fs.readFile(f, (e, d) => { if (e) { s.writeHead(404).end('нет файла'); return; } s.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(d); });
-}).listen(8137, '127.0.0.1', () => console.log('http://localhost:8137/game/'));
+}).listen(8137, '127.0.0.1', () => console.log('http://localhost:8137/'));
