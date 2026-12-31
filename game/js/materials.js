@@ -336,15 +336,17 @@ varying vec3 vW;varying float vL;void main(){vec3 c=mix(vec3(.97),vec3(.45,.48,.
 
 // ---------- зрители: инстансы с машущими руками
 export const crowdMat = mat({ vc: true, side: THREE.DoubleSide, vs: /* glsl */`
-attribute vec2 aK;attribute vec4 aS;varying vec3 vW,vN,vC;
-void main(){${INST} vec3 p=position;float id=fract(im[3][0]*.713+im[3][2]*.391)*6.28;float t=uTime*(5.5+id*.4)+id*7.;float near=1.-smoothstep(12.,70.,distance((modelMatrix*im[3]).xyz,uFocus));
- if(aS.w>0.){float up=smoothstep(.2,.9,near*1.2-fract(id*3.7)*.5+aS.w*.12);float a=(2.5+sin(t)*.38)*up+(1.-up)*.12;a*=sign(aS.x)*(aS.w>1.5?step(.35,fract(id*5.1)):1.);vec2 d=p.xy-aS.xy;p.xy=aS.xy+mat2(cos(a),sin(a),-sin(a),cos(a))*d;}
- p.y+=abs(sin(t*.5))*.09*near;p.x+=sin(t*.5)*.02*p.y;
+attribute vec2 aK;attribute vec4 aS;varying vec3 vW,vN,vC;varying float vG;
+vec3 cloth2(float k){k=floor(k*6.);return k<1.?vec3(.52,.13,.10):k<2.?vec3(.10,.25,.31):k<3.?vec3(.62,.36,.08):k<4.?vec3(.20,.28,.12):k<5.?vec3(.26,.14,.30):vec3(.60,.48,.33);}
+void main(){${INST} vec3 p=position,n=normal;vec3 o=(modelMatrix*im[3]).xyz;float h=fract(o.x*.713+o.z*.391),id=h*6.28;float t=uTime*(5.5+h*2.)+id*7.;vec3 f=uFocus-o;float D=length(f);float near=1.-smoothstep(12.,70.,D);
+ if(aS.z>.5){vec3 l=vec3(dot(f,im[0].xyz),0.,dot(f,im[2].xyz));float a=clamp(atan(l.x,l.z),-1.15,1.15)*smoothstep(75.,30.,D)+sin(uTime*.7+id)*.12*(1.-near);float c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
+ else if(aS.w>.5&&aS.w<2.5){float up=smoothstep(.2,.9,near*1.2-fract(id*3.7)*.5+aS.w*.12);float a=(2.45+sin(t)*.36)*up+(1.-up)*.07;a*=sign(aS.x)*(aS.w>1.5?step(.45,fract(id*5.1)):1.);float c=cos(a),s=sin(a);mat2 R=mat2(c,s,-s,c);p.xy=aS.xy+R*(p.xy-aS.xy);n.xy=R*n.xy;}
+ p.y+=abs(sin(t*.5))*.07*near*step(.3,fract(id*2.3));p.x+=sin(uTime*1.3+id)*.012*p.y;
  vC=color;
  #ifdef USE_INSTANCING_COLOR
-  if(aK.y>.5)vC*=instanceColor;else if(aK.y>.25){vC*=mix(vec3(1.),instanceColor.bgr,.6);}
+  if(aK.y>.5)vC*=instanceColor;else if(aK.y>.25)vC*=cloth2(fract(id*1.9))*1.15;else if(aK.y>.1)vC*=mix(vec3(1.04,1.02,1.),vec3(.62,.50,.42),smoothstep(.35,1.,fract(id*4.3)));
  #endif
- vec4 w=modelMatrix*im*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*mat3(im)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`, fs: /* glsl */`
-varying vec3 vW,vN,vC;void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;float sh=shadowAt(vW,N)*cloudShade(vW);float n=dot(N,uSunDir);float l=smoothstep(-.02,.06,n)*sh;vec3 a=mix(uAmbGnd,uAmbSky,N.y*.5+.5)*1.05+.04;vec3 c=vC*(a+uSunCol*l*.95);gl_FragColor=vec4(fogIt(c,vW),mix(.0,.6,smoothstep(12.,60.,length(vW-cameraPosition))));}` });
+ vG=step(8.5,aK.x)*step(aK.x,9.5);vec4 w=modelMatrix*im*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*mat3(im)*n);gl_Position=projectionMatrix*viewMatrix*w;}`, fs: /* glsl */`
+varying vec3 vW,vN,vC;varying float vG;void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;float sh=shadowAt(vW,N)*cloudShade(vW);float n=dot(N,uSunDir);float l=smoothstep(-.02,.06,n)*sh;vec3 a=mix(uAmbGnd,uAmbSky,N.y*.5+.5)*.92+.05;vec3 V=normalize(cameraPosition-vW);float fr=1.-max(dot(N,V),0.);vec3 c=vC*(a+uSunCol*l*.85);c+=vC*uAmbSky*smoothstep(.62,.74,fr)*.4*max(0.,N.y*.5+.6);c=mix(c,vC*(.8+.8*uLamp),vG);gl_FragColor=vec4(fogIt(c,vW),mix(.0,.6,smoothstep(12.,60.,length(vW-cameraPosition))));}` });
 // обычный материал контактной тени
 export const blobMat = mat({ transparent: true, depthWrite: false, polygonOffset: -4, vs: `varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}`, fs: `varying vec2 v;void main(){vec2 q=abs(v);float a=(1.-smoothstep(.45,1.,q.x))*(1.-smoothstep(.5,1.,q.y));gl_FragColor=vec4(uAmbSky*.10,a*.55);}` });

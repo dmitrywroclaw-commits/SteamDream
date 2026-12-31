@@ -123,6 +123,14 @@ export class Geo {
     const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])), false, 'centripetal');
     return this.add(new THREE.TubeGeometry(cv, seg, r, rad), c, kind);
   }
+  // сужающаяся изогнутая прядь или рукав: r0 у начала, r1 у конца, bulge — утолщение в середине, flat — сплющивание
+  taper(pts, r0, r1, c, kind = 0, seg = 8, rad = 7, bulge = 0, flat = 1, par = 0) {
+    const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])), false, 'centripetal'), F = cv.computeFrenetFrames(seg, false), P = [], N = [], U = [], I = [];
+    for (let i = 0; i <= seg; i++) { const t = i / seg, p = cv.getPointAt(t), r = lerp(r0, r1, t) + bulge * Math.sin(t * Math.PI); for (let k = 0; k <= rad; k++) { const a = (k / rad) * TAU, x = Math.cos(a), y = Math.sin(a) * flat, n = F.normals[i], b = F.binormals[i]; P.push(p.x + (n.x * x + b.x * y) * r, p.y + (n.y * x + b.y * y) * r, p.z + (n.z * x + b.z * y) * r); const y2 = Math.sin(a) / flat, l = Math.hypot(x, y2); N.push((n.x * x + b.x * y2) / l, (n.y * x + b.y * y2) / l, (n.z * x + b.z * y2) / l); U.push(k / rad, t); } }
+    for (let i = 0; i < seg; i++) for (let k = 0; k < rad; k++) { const a = i * (rad + 1) + k, b = a + rad + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
+    for (const e of [0, seg]) { const p = cv.getPointAt(e / seg), t = F.tangents[e], s = e ? 1 : -1, o = P.length / 3, q = e * (rad + 1); P.push(p.x + t.x * s * (e ? r1 : r0) * 0.5, p.y + t.y * s * (e ? r1 : r0) * 0.5, p.z + t.z * s * (e ? r1 : r0) * 0.5); N.push(t.x * s, t.y * s, t.z * s); U.push(0, e / seg); for (let k = 0; k < rad; k++) e ? I.push(q + k, q + k + 1, o) : I.push(q + k + 1, q + k, o); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return this.add(g, c, kind, par);
+  }
   // стержень между двумя точками
   rod(a, b, r, c, kind = 0, seg = 8, r2 = r) {
     const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length();
