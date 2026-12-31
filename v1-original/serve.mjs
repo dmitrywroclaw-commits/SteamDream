@@ -1,0 +1,4 @@
+// Маленький сервер для запуска игры на своём компьютере: node serve.mjs
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = path.dirname(fileURLToPath(import.meta.url)), types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png' };
+http.createServer((q, s) => { const f = path.join(root, path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^([/\\])+/, '') || 'index.html'); if (!f.startsWith(root)) { s.writeHead(403).end(); return; } fs.readFile(f, (e, d) => { if (e) { s.writeHead(404).end('нет файла'); return; } s.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(d); }); }).listen(8137, '127.0.0.1', () => console.log('http://localhost:8137'));
