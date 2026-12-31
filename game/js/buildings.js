@@ -10,7 +10,7 @@ const { HW } = T;
 // ---------- детали домов (перед дома смотрит в +z)
 const RAIL = [112, 224, 2.75]; // узкоколейка: от метра, до метра, отступ от края дороги
 let lite = false; // дальние ряды домов рисуем проще
-function win(g, x, y, z, w, h, o = {}) {
+export function win(g, x, y, z, w, h, o = {}) {
   const f = o.frame || '#f2e8d2'; g.save().at(x, y, z, 0, o.ry || 0, 0);
   g.poly([[-w / 2, -h / 2, 0.05], [w / 2, -h / 2, 0.05], [w / 2, h / 2, 0.05], [-w / 2, h / 2, 0.05]], f, K.WINDOW, (o.id || 0) + 0.1);
   if (lite) { if (o.shut) for (const s of [-1, 1]) { const a = s * w * 0.52, b = s * w; g.poly(s > 0 ? [[a, -h / 2, 0.06], [b, -h / 2, 0.06], [b, h / 2, 0.06], [a, h / 2, 0.06]] : [[b, -h / 2, 0.06], [a, -h / 2, 0.06], [a, h / 2, 0.06], [b, h / 2, 0.06]], o.shut, K.PLANK); } g.restore(); return; }
@@ -21,7 +21,7 @@ function win(g, x, y, z, w, h, o = {}) {
 }
 function door(g, x, z, c, h = 2.1, w = 1.05) { g.box(w + 0.3, h + 0.2, 0.14, x, h / 2 + 0.06, z + 0.02, '#e4d6b8', 0); g.box(w, h, 0.16, x, h / 2, z + 0.05, c, K.PLANK); g.sph(0.06, x + w * 0.34, h * 0.48, z + 0.16, '#d9a441', K.METAL, 1, 1, 1, 6, 5); g.box(w + 0.7, 0.18, 0.7, x, 0.05, z + 0.35, '#b9ab95', K.STONE); }
 // двускатная крыша, конёк вдоль x; скаты толщиной th
-function gable(g, w, d, h, ov, y, c, kind, wall, wk) {
+export function gable(g, w, d, h, ov, y, c, kind, wall, wk) {
   const hw = w / 2 + ov, hd = d / 2 + ov, k = h / (d / 2), e = -ov * k, th = 0.22;
   for (const s of [1, -1]) {
     const a = [-hw, y + e, s * hd], b = [hw, y + e, s * hd], t = [hw, y + h + 0.05, 0], u = [-hw, y + h + 0.05, 0], up = (p) => [p[0], p[1] + th, p[2]];
@@ -85,6 +85,9 @@ export function makeBuildings(scene, forest) {
   for (let s = RAIL[0] - 2; s <= RAIL[1] + 2; s += 1.5) { const p = T.at(s, HW + RAIL[2]); T.SM.push([p.x, p.z, 0.95]); }
   // место под машинный зал занимаем до расстановки домов
   const HALL = { s: 236, lat: HW + 3.6 + 5 }; { for (let q = -9; q <= 9; q += 3) { const p = T.at(HALL.s + q, HALL.lat); T.occupy(p.x, p.z, 6); } }
+  // площадки паровых станций и мастерской занимаем до домов, заборов и деревьев
+  for (const st of T.STATIONS) { for (let q = -9; q <= 8; q += 2.5) { for (const l of [2.6, 4.6]) { const p = T.at(st.s + q, st.sd * (HW + l)); T.occupy(p.x, p.z, 3); T.SM.push([p.x, p.z, 1.6]); } const o = T.at(st.s + q, -st.sd * (HW + 1.1)); if (Math.abs(Math.abs(q) - 6.6) < 1.4) { T.occupy(o.x, o.z, 1.1); } } T.wall(1, st.s - 9, st.s + 9, HW + 0.7); T.wall(-1, st.s - 9, st.s + 9, HW + 0.7); }
+  for (let q = -15; q <= 15; q += 3) for (const l of [3, 6, 9, 12]) { const p = T.at(T.SHOP.s + q, T.SHOP.sd * (HW + l)); T.occupy(p.x, p.z, 3.2); if (l < 12) T.SM.push([p.x, p.z, l < 4 ? 1.9 : 2.2]); } T.wall(T.SHOP.sd, T.SHOP.s - 16, T.SHOP.s + 16, HW + 0.7);
   for (const sd of [-1, 1]) { rows(18, E1, 'miner', sd, 3.4, [6, 9.5], [6, 8], [2, 3], [0.4, 1.8], 0.05); rows(24, E1 - 10, 'miner', sd, 17, [6, 9], [6, 8], [2, 3], [1, 5], 0.12); rows(30, E1 - 30, 'miner', sd, 33, [6, 9], [6, 8], [1, 3], [2, 9], 0.2); rows(50, E1 - 60, 'miner', sd, 54, [6, 9], [6, 8], [1, 2], [4, 16], 0.25); }
   const mine = (s, lat, sc) => { const p = T.at(s, lat), y = T.heightAt(p.x, p.z), g = Zn.get(s), H = 22 * sc; T.occupy(p.x, p.z, 11 * sc); g.save().at(p.x, y - 1, p.z, 0, p.ry + r.r(-0.6, 0.6), 0, sc); const I = '#7c4a36', D = '#54423c'; // копёр: решётчатая башня с двумя шкивами
     for (const sx of [-1, 1]) { for (const sz of [-1, 1]) g.rod([sx * 3.2, 0, sz * 3.2], [sx * 1.7, 22, sz * 1.5], 0.24, I, 0, 5); g.rod([sx * 2.2, 0, 13], [sx * 1.6, 21, 1.4], 0.26, I, 0, 5); } for (let k = 0; k < 5; k++) { const a = k * 4.2 + 1, q = 1 - a / 34, q2 = 1 - (a + 4) / 34; for (const sd of [-1, 1]) { g.rod([-3.2 * q, a, sd * 3.2 * q], [3.2 * q2, a + 4, sd * 3.2 * q2], 0.1, D, 0, 4); g.rod([3.2 * q, a, sd * 3.2 * q], [-3.2 * q2, a + 4, sd * 3.2 * q2], 0.1, D, 0, 4); g.rod([sd * 3.2 * q, a, -3.2 * q], [sd * 3.2 * q2, a + 4, 3.2 * q2], 0.1, D, 0, 4); g.rod([sd * 2.15 * q, a, 13 * q - a * 0.02], [-sd * 2.1 * q2, a + 4, 13 * q2 - 3], 0.09, D, 0, 4); } g.box(6.6 * q, 0.2, 0.2, 0, a, 3.2 * q, I); g.box(6.6 * q, 0.2, 0.2, 0, a, -3.2 * q, I); }

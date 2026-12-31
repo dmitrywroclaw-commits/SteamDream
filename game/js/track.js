@@ -59,6 +59,9 @@ export const ZS = [0, sOf(MARK.z1), sOf(MARK.z2), sOf(MARK.z3), sOf(MARK.z4), sO
 export const START = 96, FINISH = sOf(MARK.finish);
 export const SHIP = { s: FINISH + 78, lat: HW + 18.6 }, CRANE_S = SHIP.s + 14.5, GANG_S = SHIP.s + 4.65; // пароход у стенки, большой кран, сходни
 export const VILLAGE = [sOf(MARK.v0), sOf(MARK.v1)], QUAY = sOf(MARK.quay);
+// паровые станции: метр, сторона площадки (1 — справа), полоса под журавлём; мастерская с двумя боксами
+export const STATIONS = [[296, -1], [860, 1], [1500, 1], [2060, -1], [3040, -1], [4080, 1], [4960, -1], [5600, -1], [6030, -1]].map(([s, sd]) => ({ s, sd, lat: sd * 2.35 }));
+export const SHOP = { s: 2703, sd: 1, lat: 3.65, bays: [2697, 2710] };
 export function zoneW(s) {
   const o = [0, 0, 0, 0, 0, 0]; let t = 0;
   for (let i = 0; i < 6; i++) { const a = i ? sstep(ZS[i] - 60, ZS[i] + 60, s) : 1, b = i < 5 ? 1 - sstep(ZS[i + 1] - 60, ZS[i + 1] + 60, s) : 1; o[i] = a * b; t += o[i]; }
