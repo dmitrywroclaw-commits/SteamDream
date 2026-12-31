@@ -216,6 +216,8 @@ export function groundCol(x, z, h, sl, d, s, o) {
 // ---------- занятые места (дома, мельницы)
 const occ = new Set(); const ok = (x, z) => `${Math.round(x / 4)},${Math.round(z / 4)}`;
 export const SM = []; // мелкие предметы на обочине: фонари, лотки, мачты
+export const nearSM = (x, z, r) => SM.some((u) => (u[0] - x) ** 2 + (u[1] - z) ** 2 < (u[2] + r) ** 2);
+export const WORK = []; // работники: у лотков, сетей и кранов [x, z, поворот, типаж]
 export function occupy(x, z, r) { if (r <= 2.6) SM.push([x, z, r]); for (let a = -r; a <= r; a += 3) for (let b = -r; b <= r; b += 3) if (a * a + b * b <= r * r) occ.add(ok(x + a, z + b)); }
 export const isFree = (x, z) => !occ.has(ok(x, z));
 export const freeR = (x, z, r) => { for (let a = -r; a <= r; a += 3) for (let b = -r; b <= r; b += 3) if (a * a + b * b <= r * r + 1 && occ.has(ok(x + a, z + b))) return false; return true; };

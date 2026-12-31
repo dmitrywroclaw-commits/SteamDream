@@ -196,7 +196,7 @@ void main(){vec3 N=normalize(vN);float D=length(vW-cameraPosition);float rk=vT.y
   else if(ty==4.){float r=abs(fract(f.x*74./1.6)-.5)*2.;vec3 so=vec3(.44,.28,.16);vec3 la=vec3(.42,.32,.62);c=pt.g>.45?mix(so*1.1,la,mix(.7,smoothstep(.25,.6,r),fade)):so*mix(1.,.8+.4*smoothstep(.2,.8,r),fade);}
   vec2 b=min(f,1.-f)*vec2(74.,47.);float bd=min(b.x,b.y)+(nz(p/7.).g-.5)*1.4;
   c=mix(mix(vec3(.17,.31,.08),g,.45),c,smoothstep(.9,1.7,bd));g=mix(g,c,smoothstep(.5,.54,F)*(1.-rk));}
- if(rk>.02){float a=nz(vec2(vW.x+vW.z,vW.y*3.2)/21.).b,b=nz(vec2(vW.x-vW.z,vW.y*1.4)/7.).g;vec3 r=vC*(.62+a*.5+b*.34);r=mix(r,r*vec3(.7,.72,.84),smoothstep(.5,.32,b)*.6);
+ if(rk>.02){float a=nz(vec2(vW.x+vW.z,vW.y*3.2)/21.).b,b=nz(vec2(vW.x-vW.z,vW.y*1.4)/7.).g;vec3 r=vC*(.62+a*.5+b*.34);r=mix(r,r*vec3(.7,.72,.84),smoothstep(.5,.32,b)*.6);{float k1=nz(vec2(vW.x*.9+vW.z*.5,vW.y*.35)/58.).r,k2=nz(vec2(vW.z*.8-vW.x*.6,vW.y*.5)/23.).r;float cr=smoothstep(.045,.0,abs(k1-.5))*.55+smoothstep(.035,.0,abs(k2-.47))*.35;r*=1.-cr*.55;float pl=step(.5,fract(k1*5.+N.x*1.6));r*=mix(.88,1.08,pl);r=mix(r,vec3(.86,.9,.98),smoothstep(430.,520.,vW.y+k2*120.)*smoothstep(.45,.75,N.y)*.8);}
   g=mix(g,r,smoothstep(.12,.6,rk+(b-.5)*.7));}
  float sh=shadowAt(vW,N)*cloudShade(vW);vec3 c=paintLight(g,N,sh,(t-.5)*.16);
  gl_FragColor=vec4(fogIt(c,vW),paintMask(vW));}` });
@@ -217,7 +217,7 @@ void main(){vec3 N=normalize(vN);float x=vR.x,s=vR.y,ax=abs(x);vec2 p=vW.xz;floa
  // мостовая
  float r=floor(s/.34),arc=x*x*.02;r=floor((s+arc*6.)/.34);float fy=fract((s+arc*6.)/.34);float uu=x/.42+h12(vec2(r,1.))*2.;float id=h12(vec2(floor(uu),r));float fx=fract(uu);
  float w=.1+b.g*.1;float e=smoothstep(0.,w,fx)*smoothstep(1.,1.-w,fx)*smoothstep(0.,w*1.2,fy)*smoothstep(1.,1.-w*1.2,fy);float fd=1.-smoothstep(35.,110.,D);
- vec3 st=mix(vec3(.50,.44,.40),vec3(.74,.66,.56),id);st=mix(st,vec3(.46,.48,.56),step(.8,id)*.6);st=mix(vec3(.60,.53,.47),st,fd);vec3 cb=st*mix(1.,mix(.5,1.06,e),fd);cb*=.84+a.g*.18+big.r*.18;
+ vec3 st=mix(vec3(.50,.44,.40),vec3(.74,.66,.56),id);st=mix(st,vec3(.46,.48,.56),step(.8,id)*.6);st=mix(vec3(.60,.53,.47),st,fd);float worn=smoothstep(1.5,.2,abs(abs(x)-2.1))*.5;vec3 cb=mix(st,vec3(.66,.59,.52),worn*.7)*mix(1.,mix(.66+worn*.2,1.05,e),fd);cb*=.84+a.g*.18+big.r*.18;
  cb=mix(cb,vec3(.78,.70,.58)*(.85+a.g*.3),smoothstep(4.55,4.65,ax)*(1.-smoothstep(5.1,5.2,ax)));
  cb=mix(cb,g,smoothstep(5.25,5.6,edge)*(1.-smoothstep(.98,1.,vR.z)));
  vec3 alb=mix(d,cb,smoothstep(.4,.6,vR.z+(a.g-.5)*.5));
@@ -324,7 +324,7 @@ void main(){vec2 q=vec2(v.x*2.,v.y);vec2 w=(vec2(nz(q*.55+o).r,nz(q*.55+o+.37).r
 // ---------- клубы пара и пыли
 export const puffMat = mat({ transparent: true, depthWrite: false, vs: /* glsl */`
 attribute vec4 aI;attribute vec4 aG;varying vec2 vQ;varying vec4 vG;varying vec3 vW;varying float vS;void main(){vG=aG;vQ=position.xy;vS=fract(aI.x*3.1+aI.z*1.7+aG.w*.0);float r=vS*6.;vec3 q=aI.xyz+(vec4(position.xy*aI.w,0.,0.)*viewMatrix).xyz;vW=q;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`, fs: /* glsl */`
-varying vec2 vQ;varying vec4 vG;varying vec3 vW;varying float vS;void main(){float n=nz(vQ*.16+vG.w*.11+vec2(vG.r*3.,vG.b)).g*.6+nz(vQ*.33+vG.w*.07).g*.4;float r=length(vQ)+(n-.5)*.72;float a=(1.-smoothstep(.56,.8,r));float er=smoothstep(vG.w-.15,vG.w+.1,n+ (1.-length(vQ))*.55);a*=mix(1.,er,step(.01,vG.w));if(a<.02)discard;
+varying vec2 vQ;varying vec4 vG;varying vec3 vW;varying float vS;void main(){float n=nz(vQ*.16+vG.w*.11+vec2(vG.r*3.,vG.b)).g*.6+nz(vQ*.33+vG.w*.07).g*.4;float r=length(vQ)+(n-.5)*.72;float a=(1.-smoothstep(.56,.8,r));float er=smoothstep(vG.w-.15,vG.w+.1,n+ (1.-length(vQ))*.55);a*=mix(1.,er,step(.01,vG.w));a*=mix(.16,1.,smoothstep(2.5,10.,length(vW-cameraPosition)))*mix(.5,1.,smoothstep(1.5,6.5,distance(vW,uFocus+vec3(0.,1.4,0.))));if(a<.02)discard;
  vec3 S=(viewMatrix*vec4(uSunDir,0.)).xyz;float l=dot(vec3(vQ,sqrt(max(0.,1.-dot(vQ,vQ)))),S)+(n-.5)*.9;l=smoothstep(-.1,.15,l)*.6+smoothstep(.35,.6,l)*.4;vec3 c=vG.rgb*(uAmbSky*.55+.3+uSunCol*(.14+.42*l));gl_FragColor=vec4(fogIt(c,vW),a*.9*(1.-smoothstep(.5,1.,vG.w)));}` });
 export const chimneyMat = mat({ transparent: true, depthWrite: false, vs: /* glsl */`
 attribute vec4 aI;attribute vec4 aG;varying vec2 vQ;varying vec4 vG;varying vec3 vW;void main(){float t=fract(uTime*aG.y+aI.w);float s=aG.x*(.5+t*3.4);float wd=(t*t*9.+t*3.)*(1.+uGust*.8);vec3 c=aI.xyz+vec3(wd*.93,t*10.*(1.-t*.3),wd*.37)*aG.z;c.x+=sin(t*7.+aI.w*20.)*.5*t*aG.x;vG=vec4(vec3(aG.w),t);vQ=position.xy;vec3 q=c+(vec4(position.xy*s,0.,0.)*viewMatrix).xyz;vW=q;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`, fs: puffMat.fragmentShader.replace(COMMON + LIGHT, '').replace('varying float vS;', '') });
@@ -341,7 +341,7 @@ vec3 cloth2(float k){k=floor(k*6.);return k<1.?vec3(.52,.13,.10):k<2.?vec3(.10,.
 void main(){${INST} vec3 p=position,n=normal;vec3 o=(modelMatrix*im[3]).xyz;float h=fract(o.x*.713+o.z*.391),id=h*6.28;float t=uTime*(5.5+h*2.)+id*7.;vec3 f=uFocus-o;float D=length(f);float near=max(1.-smoothstep(12.,70.,D),uCheer*(1.-smoothstep(60.,170.,D)));
  if(aS.z>.5){vec3 l=vec3(dot(f,im[0].xyz),0.,dot(f,im[2].xyz));float a=clamp(atan(l.x,l.z),-1.15,1.15)*smoothstep(75.,30.,D)+sin(uTime*.7+id)*.12*(1.-near);float c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
  else if(aS.w>.5&&aS.w<2.5){float up=smoothstep(.2,.9,near*1.2-fract(id*3.7)*.5+aS.w*.12);float a=(2.45+sin(t)*.36)*up+(1.-up)*.07;a*=sign(aS.x)*(aS.w>1.5?step(.45,fract(id*5.1)):1.);float c=cos(a),s=sin(a);mat2 R=mat2(c,s,-s,c);p.xy=aS.xy+R*(p.xy-aS.xy);n.xy=R*n.xy;}
- p.y+=abs(sin(t*.5))*.07*near*step(.3,fract(id*2.3));p.x+=sin(uTime*1.3+id)*.012*p.y;
+ p.y+=abs(sin(t*.5))*.09*near*step(.2,fract(aK.x));p.x+=sin(uTime*1.3+id)*.012*p.y;
  vC=color;
  #ifdef USE_INSTANCING_COLOR
   if(aK.y>.5)vC*=instanceColor;else if(aK.y>.25)vC*=cloth2(fract(id*1.9))*1.15;else if(aK.y>.1)vC*=mix(vec3(1.04,1.02,1.),vec3(.62,.50,.42),smoothstep(.35,1.,fract(id*4.3)));
